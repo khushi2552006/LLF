@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Learning Flashcards</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent1: #ff9a9e;
+            --accent2: #fad0c4;
+            --accent3: #a1c4fd;
+            --accent4: #c2e9fb;
+            --dark: #333;
+            --light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+        
+        .container {
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-top: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: var(--primary);
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header p {
+            color: var(--secondary);
+            font-size: 1.2rem;
+        }
+        
+        .card-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+            height: 320px;
+        }
+        
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, var(--accent1) 0%, var(--accent2) 100%);
+            color: #fff;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, var(--accent3) 0%, var(--accent4) 100%);
+            color: var(--dark);
+            transform: rotateY(180deg);
+        }
+        
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .meaning {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .example {
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-top: 15px;
+        }
+        
+        .spelling {
+            font-size: 1.2rem;
+            margin-top: 10px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, #42b883, #347a59);
+            border: none;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, #ff6b6b, #c44d4d);
+            border: none;
+        }
+        
+        .progress-container {
+            margin-bottom: 20px;
+        }
+        
+        .progress {
+            height: 20px;
+            border-radius: 10px;
+            background-color: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(to right, var(--accent1), var(--accent2));
+            transition: width 0.5s ease;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .stat {
+            padding: 15px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--accent3) 0%, var(--accent4) 100%);
+            width: 30%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: var(--dark);
+        }
+        
+        .category-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .hint-text {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            margin-top: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .word {
+                font-size: 2rem;
+            }
+            
+            .meaning {
+                font-size: 1.5rem;
+            }
+            
+            .card-container {
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Language Learning Flashcards</h1>
+            <p>Learn English and Gujarati words with interactive flashcards</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="d-flex justify-content-between">
+                <span>Your progress:</span>
+                <span id="progress-text">1/10</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" role="progressbar" style="width: 10%;" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+        
+        <div class="card-container">
+            <div class="card" id="flashcard">
+                <div class="card-front">
+                    <span class="category-badge">Common Word</span>
+                    <div class="word" id="word-front">Hello</div>
+                    <div class="spelling" id="spelling-front">Also: Hi, Hey</div>
+                    <div class="example">"Hello, how are you?"</div>
+                </div>
+                <div class="card-back">
+                    <span class="category-badge">Translation</span>
+                    <div class="meaning" id="word-back">નમસ્તે (Namaste)</div>
+                    <div class="spelling">Also: નમસકાર (Namaskar)</div>
+                    <div class="example">"નમસ્તે, તમે કેમ છો?"</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hint-text">
+            <i class="fas fa-lightbulb"></i> Click on the card to flip it
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-danger" id="prev-btn">
+                <i class="fas fa-arrow-left"></i> Previous
+            </button>
+            <button class="btn btn-success" id="know-btn">
+                I Know This <i class="fas fa-check"></i>
+            </button>
+            <button class="btn btn-primary" id="next-btn">
+                Next <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="total-cards">10</div>
+                <div class="stat-label">Total Cards</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="known-cards">0</div>
+                <div class="stat-label">Known Words</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="remaining-cards">10</div>
+                <div class="stat-label">Remaining</div>
+            </div>
+        </div>
+    </div>
+    <h4>Name : Khushi Navadiya</h4>
+    <h4>Enroll No. : 240905040047</h4>
+    <h4>Branch : B.Tech - CE</h4>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Flashcard data
+            const flashcards = [
+                {
+                    word: "Hello",
+                    spelling: "Also: Hi, Hey",
+                    example: "Hello, how are you?",
+                    meaning: "નમસ્તે (Namaste)",
+                    meaningSpelling: "Also: નમસકાર (Namaskar)",
+                    meaningExample: "નમસ્તે, તમે કેમ છો?",
+                    category: "Common Word"
+                },
+                {
+                    word: "Thank you",
+                    spelling: "Also: Thanks, Thank you very much",
+                    example: "Thank you for your help.",
+                    meaning: "આભાર (Aabhaar)",
+                    meaningSpelling: "Also: ધન્યવાદ (Dhanyavaad)",
+                    meaningExample: "તમારી સહાય બદલ આભાર.",
+                    category: "Common Word"
+                },
+                {
+                    word: "Water",
+                    spelling: "Also: H₂O, Aqua",
+                    example: "Can I have a glass of water?",
+                    meaning: "પાણી (Paani)",
+                    meaningSpelling: "Also: જળ (Jal)",
+                    meaningExample: "શું મને એક ગ્લાસ પાણી મળી શકે?",
+                    category: "Noun"
+                },
+                {
+                    word: "Food",
+                    spelling: "Also: Meal, Cuisine",
+                    example: "The food was delicious.",
+                    meaning: "ખોરાક (Khorak)",
+                    meaningSpelling: "Also: અન્ન (Ann), ભોજન (Bhojan)",
+                    meaningExample: "ખોરાક ખૂબ સ્વાદિષ્ટ હતો.",
+                    category: "Noun"
+                },
+                {
+                    word: "Family",
+                    spelling: "Also: Relatives, Kin",
+                    example: "I love my family.",
+                    meaning: "પરિવાર (Parivaar)",
+                    meaningSpelling: "Also: કુટુંબ (Kutumb)",
+                    meaningExample: "હું મારા પરિવારને પ્રેમ કરું છું.",
+                    category: "Noun"
+                },
+                {
+                    word: "Goodbye",
+                    spelling: "Also: Bye, See you later",
+                    example: "Goodbye, see you tomorrow!",
+                    meaning: "આવજો (Aavjo)",
+                    meaningSpelling: "Also: ગુડબાય, અલવિદા (Alvida)",
+                    meaningExample: "આવજો, કાલે મળીશું!",
+                    category: "Common Word"
+                },
+                {
+                    word: "Please",
+                    spelling: "Also: If you please, Kindly",
+                    example: "Please help me with this.",
+                    meaning: "કૃપા કરીને (Krupa karine)",
+                    meaningSpelling: "Also: મહેરબાની કરી (Meherbani kari)",
+                    meaningExample: "કૃપા કરીને આમાં મને મદદ કરો.",
+                    category: "Common Word"
+                },
+                {
+                    word: "Friend",
+                    spelling: "Also: Buddy, Pal, Companion",
+                    example: "She is my best friend.",
+                    meaning: "મિત્ર (Mitr)",
+                    meaningSpelling: "Also: દોસ્ત (Dost), સાથી (Saathi)",
+                    meaningExample: "તે મારો શ્રેષ્ઠ મિત્ર છે.",
+                    category: "Noun"
+                },
+                {
+                    word: "House",
+                    spelling: "Also: Home, Residence, Dwelling",
+                    example: "We live in a blue house.",
+                    meaning: "ઘર (Ghar)",
+                    meaningSpelling: "Also: નિવાસસ્થાન (Nivassthan), મકાન (Makan)",
+                    meaningExample: "અમે નીલા ઘરમાં રહીએ છીએ.",
+                    category: "Noun"
+                },
+                {
+                    word: "Book",
+                    spelling: "Also: Volume, Tome, Publication",
+                    example: "I'm reading an interesting book.",
+                    meaning: "પુસ્તક (Pustak)",
+                    meaningSpelling: "Also: ગ્રંથ (Granth), કિતાબ (Kitab)",
+                    meaningExample: "હું એક રસપ્રદ પુસ્તક વાંચું છું.",
+                    category: "Noun"
+                }
+            ];
+            
+            let currentCardIndex = 0;
+            let knownCards = 0;
+            const totalCards = flashcards.length;
+            
+            // DOM elements
+            const flashcard = document.getElementById('flashcard');
+            const wordFront = document.getElementById('word-front');
+            const wordBack = document.getElementById('word-back');
+            const progressBar = document.querySelector('.progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const totalCardsElement = document.getElementById('total-cards');
+            const knownCardsElement = document.getElementById('known-cards');
+            const remainingCardsElement = document.getElementById('remaining-cards');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const knowBtn = document.getElementById('know-btn');
+            
+            // Initialize stats
+            totalCardsElement.textContent = totalCards;
+            knownCardsElement.textContent = knownCards;
+            remainingCardsElement.textContent = totalCards - knownCards;
+            
+            // Display current card
+            function displayCard() {
+                const card = flashcards[currentCardIndex];
+                const frontElement = flashcard.querySelector('.card-front');
+                const backElement = flashcard.querySelector('.card-back');
+                
+                // Update front of the card
+                frontElement.querySelector('.word').textContent = card.word;
+                frontElement.querySelector('.spelling').textContent = card.spelling;
+                frontElement.querySelector('.example').textContent = card.example;
+                frontElement.querySelector('.category-badge').textContent = card.category;
+                
+                // Update back of the card
+                backElement.querySelector('.meaning').textContent = card.meaning;
+                backElement.querySelector('.spelling').textContent = card.meaningSpelling;
+                backElement.querySelector('.example').textContent = card.meaningExample;
+                backElement.querySelector('.category-badge').textContent = "Translation";
+                
+                // Update progress
+                const progress = ((currentCardIndex + 1) / totalCards) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${currentCardIndex + 1}/${totalCards}`;
+                
+                // Reset card flip state
+                flashcard.classList.remove('flipped');
+            }
+            
+            // Flip card on click
+            flashcard.addEventListener('click', function() {
+                flashcard.classList.toggle('flipped');
+            });
+            
+            // Next button
+            nextBtn.addEventListener('click', function() {
+                if (currentCardIndex < totalCards - 1) {
+                    currentCardIndex++;
+                    displayCard();
+                }
+            });
+            
+            // Previous button
+            prevBtn.addEventListener('click', function() {
+                if (currentCardIndex > 0) {
+                    currentCardIndex--;
+                    displayCard();
+                }
+            });
+            
+            // Know button
+            knowBtn.addEventListener('click', function() {
+                knownCards++;
+                knownCardsElement.textContent = knownCards;
+                remainingCardsElement.textContent = totalCards - knownCards;
+                
+                if (currentCardIndex < totalCards - 1) {
+                    currentCardIndex++;
+                    displayCard();
+                } else {
+                    // If it's the last card, go back to the first one
+                    currentCardIndex = 0;
+                    displayCard();
+                }
+            });
+            
+            // Initialize first card
+            displayCard();
+        });
+    </script>
+</body>
+</html>
